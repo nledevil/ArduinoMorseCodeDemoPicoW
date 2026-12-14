@@ -6,6 +6,8 @@
 #include "websocket.h"
 // CW Code
 #include "cw.h"
+// Leaderboard (scores stored on the Pico)
+#include "leaderboard.h"
 // OTA Code
 #include "ota.h"
 // Other Libraries
@@ -68,6 +70,10 @@ void setup() {
   startServer();
 }
 
+void setup1() {
+  
+}
+
 /*__________________________________________________________LOOP__________________________________________________________*/
 void loop() {
   // On First Boot, display the version, AP Name and AP IP
@@ -98,12 +104,15 @@ void loop() {
   // Morse Code Functions
   // Check if key is pressed or not and light led/play tone
   handleKey();
-  // Check the buffer/timing for a new letter > 200ms = new character
+  // Check for the end of a letter (gap length adapts to the sender's speed)
   checkNewLetter();
-  // Check for new Words > 1000ms(1s)
+  // Check for the end of a word (gap length adapts to the sender's speed)
   checkNewWord();
 }
 
+void loop1() {
+
+}
 
 /*__________________________________________________________SETUP_FUNCTIONS__________________________________________________________*/
 
@@ -151,6 +160,8 @@ void startServer() {
   }, handleFileUpload);
   // All Other requests go to handleNotFound Handler, which will determine if it's truely not found
   server.onNotFound(handleNotFound);
+  // Leaderboard API (/api/leaderboard...)
+  startLeaderboard();
   // Actually Start the Server
   server.begin();
   Serial.println("HTTP server started.");
