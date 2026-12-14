@@ -2,8 +2,16 @@
 
 WebSocketsServer webSocket(81);    // create a websocket server on port 81
 
+void resetSpeed(); // defined in cw.h
+
 void sendBroadcast(String msg) {
   String message = "MSG:" + String(*id) + "~" + msg; 
+  webSocket.broadcastTXT(message);
+}
+
+// Tell the web page the sender's current speed, e.g. "WPM:1~12"
+void sendSpeed(int wpm) {
+  String message = "WPM:" + String(*id) + "~" + String(wpm);
   webSocket.broadcastTXT(message);
 }
 
@@ -24,6 +32,10 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t lenght
     // Text Received
     case WStype_TEXT:
       Serial.printf("[%u] get Text: %s\n", num, payload);
+      // "Reset Speed" button on the web page
+      if (strcmp((const char *)payload, "RESET_SPEED") == 0) {
+        resetSpeed();
+      }
       // processIncomingMessage(num, payload);
       break;
   }
